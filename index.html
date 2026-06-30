@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BatchFlow Assist Support Bot</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b3b60;
+      color: #ffffff;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .chat-container {
+      background: #0f4f7c;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 700px;
+      height: 80vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      border: 1px solid #1fa6ff;
+    }
+
+    .chat-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid #1fa6ff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(90deg, #0f4f7c, #1fa6ff);
+    }
+
+    .chat-header h1 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .chat-header span {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .chat-log {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      background: radial-gradient(circle at top, #16629a, #0f4f7c);
+    }
+
+    .message {
+      margin-bottom: 10px;
+      max-width: 80%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+
+    .message.user {
+      background: #1fa6ff;
+      margin-left: auto;
+      border-bottom-right-radius: 2px;
+    }
+
+    .message.bot {
+      background: #06324f;
+      border-bottom-left-radius: 2px;
+    }
+
+    .meta {
+      font-size: 11px;
+      opacity: 0.8;
+      margin-bottom: 3px;
+    }
+
+    .input-row {
+      display: flex;
+      padding: 10px;
+      border-top: 1px solid #1fa6ff;
+      background: #0f4f7c;
+      gap: 8px;
+    }
+
+    .input-row input[type="text"] {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .input-row button {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      background: #1fa6ff;
+      color: #0b3b60;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .input-row button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .hint {
+      font-size: 12px;
+      padding: 0 16px 8px 16px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">
+      <h1>BatchFlow Assist Support Bot</h1>
+      <span>Demo — static front-end</span>
+    </div>
+    <div class="hint">
+      This demo simulates the conversation UI for your BatchFlow Assist chatbot.
+      Type a question as a production supervisor (e.g. about a batch deviation) and press Enter.
+    </div>
+    <div id="chat-log" class="chat-log"></div>
+    <div class="input-row">
+      <input id="user-input" type="text" placeholder="Describe your batch deviation..." />
+      <button id="send-btn">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const chatLog = document.getElementById("chat-log");
+    const userInput = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+
+    function addMessage(text, sender) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "message " + sender;
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = sender === "user" ? "Supervisor" : "BatchFlow Assist Bot";
+
+      const content = document.createElement("div");
+      content.textContent = text;
+
+      wrapper.appendChild(meta);
+      wrapper.appendChild(content);
+      chatLog.appendChild(wrapper);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function simulateBotReply(userText) {
+      // Very simple placeholder logic for now.
+      // Later, this is where you'd call your backend / Gemini API.
+      const reply =
+        "Thanks for the details. In a real deployment, the bot would now ask for " +
+        "batch ID, product name, and unit operation, then guide you to the relevant " +
+        "MES, LIMS, and historian views for this deviation.\n\n" +
+        "For this demo, imagine we are walking through the investigation checklist " +
+        "you've defined for BatchFlow Assist customers.";
+
+      addMessage(reply, "bot");
+    }
+
+    function handleSend() {
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      addMessage(text, "user");
+      userInput.value = "";
+      simulateBotReply(text);
+    }
+
+    sendBtn.addEventListener("click", handleSend);
+    userInput.addEventListener("keyup", (event) => {
+      if (event.key === "Enter") {
+        handleSend();
+      }
+    });
+
+    // Initial greeting
+    addMessage(
+      "Hi, I'm the BatchFlow Assist Support Bot. " +
+      "Describe your batch deviation and I'll guide how this UI would help supervisors during investigations.",
+      "bot"
+    );
+  </script>
+</body>
+</html>
